@@ -34,6 +34,10 @@
 - Geometria grande em WKT
 - Textos longos (possível quebra de linha dentro do campo)
 - Quantidade de registros com geometria inconsistente ainda a medir
+- 3.007 de 117.744 linhas (cerca de 2,6%) não têm `SEQ_TAD` e são ignoradas, pois é a chave do registro
+- Geometrias com erro na fonte (ex.: anel aberto): o registro é gravado sem geometria
+- Geometrias simplificadas na carga (tolerância de ~11 m) para reduzir o tamanho do banco (72 MB para ~114 mil registros)
+
 
 ### Decisões
 
@@ -41,7 +45,7 @@
 - Leitura com parser CSV real
 - Datas fora de 1990 até hoje viram nulas e são sinalizadas
 - Geometria em PostGIS
-- Embargo ativo (hipótese a validar): status Lavrado, não cancelado e sem desembargo
+- Embargo ativo: status `Lavrado`, não cancelado e sem desembargo (validado em jan/2027: 90.615 de 114.737 registros). Reflete o registro do IBAMA, não uma verificação em campo
 - Checagem de fornecedores e exibição pública apenas por CNPJ; nome e CPF de pessoa física não são exibidos
 
 ## IBAMA: Autos de Infração
