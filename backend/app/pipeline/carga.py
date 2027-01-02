@@ -19,7 +19,7 @@ INSERT INTO embargos (
     %(seq_tad)s, %(num_tad)s, %(ser_tad)s, %(status_formulario)s, %(cancelado)s,
     %(data_embargo)s, %(data_embargo_invalida)s, %(nome_embargado)s,
     %(documento_embargado)s, %(tipo_documento)s, %(cod_municipio)s, %(municipio)s, %(uf)s,
-    %(area_embargada_ha)s, ST_GeomFromText(%(geometria_wkt)s, 4326), %(desembargado)s,
+    %(area_embargada_ha)s, ST_SimplifyPreserveTopology(ST_GeomFromText(%(geometria_wkt)s, 4326), 0.0001), %(desembargado)s,
     %(data_desembargo)s, %(seq_auto_infracao)s, %(num_auto_infracao)s,
     %(atualizado_na_fonte)s, %(coleta_id)s
 )
@@ -86,6 +86,17 @@ def gravar_lote(conexao, lote, coleta_id):
                     cursor.execute(SQL_UPSERT, registro)
             gravados += 1
         except psycopg.Error as erro:
-            falhas += 1
-            logger.warning("Registro %s ignorado: %s", registro["seq_tad"], erro)
+            logger.warning(
+                "Registro %s com erro (%s). Tentando sem geometria.",
+                registro["seq_tad"],
+                erro,
+            )
+            try:
+                with conexao.transaction():
+                    with conexao.cursor() as cursor:
+                        cursor.execute(SQL_UPSERT, {**registro, "geometria_wkt": None})
+                gravados += 1
+            except psycopg.Error as erro_final:
+                falhas += 1
+                logger.warning("Registro %s ignorado: %s", registro["seq_tad"], erro_final)
     return gravados, falhas
